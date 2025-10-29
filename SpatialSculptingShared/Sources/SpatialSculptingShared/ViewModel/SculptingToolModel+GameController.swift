@@ -13,7 +13,7 @@ extension SculptingToolModel {
     
     // Set up button and haptic inputs for GCStylus.
     @MainActor
-    func setupStylusInputs(stylus: GCStylus, hapticsModel: HapticsModel) {
+    public func setupStylusInputs(stylus: GCStylus, hapticsModel: HapticsModel) {
         if let input = stylus.input {
             let buttonSidePrimary = input.buttons[.stylusPrimaryButton] // Primary side button
             let buttonSideSecondary = input.buttons[.stylusSecondaryButton] // Secondary side button
@@ -33,7 +33,7 @@ extension SculptingToolModel {
     
     // Set up button and haptic inputs for GCController.
     @MainActor
-    func setupControllerInputs(controller: GCController, hapticsModel: HapticsModel) {
+    public func setupControllerInputs(controller: GCController, hapticsModel: HapticsModel) {
         let input = controller.input
         
         input.buttons[.trigger]?.pressedInput.pressedDidChangeHandler = { _, _, pressed in
@@ -51,7 +51,7 @@ extension SculptingToolModel {
     }
 
     // Handle connections with GCControllers and GCStyluses.
-    func handleGameControllerSetup(hapticsModel: HapticsModel) async {
+    public func handleGameControllerSetup(hapticsModel: HapticsModel) async {
         let controllers = GCController.controllers()
         let styluses = GCStylus.styli
 

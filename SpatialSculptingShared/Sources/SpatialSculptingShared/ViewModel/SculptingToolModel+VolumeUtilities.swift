@@ -10,7 +10,7 @@ Handle loading and saving out to a document.
 extension SculptingToolModel {
     // Save a finished sculpture out as a VolumeDocument.
     @MainActor
-    func save(onCompleted: @Sendable @escaping (VolumeDocument) -> Void) {
+    public func save(onCompleted: @Sendable @escaping (VolumeDocument) -> Void) {
         guard var sculptingToolComponent = sculptingTool.components[SculptingToolComponent.self] else {
             return
         }
@@ -36,7 +36,7 @@ extension SculptingToolModel {
     }
 
     // Load in a VolumeDocument in as an editable sculpture.
-    func loadFromURL(_ url: URL) throws {
+    public func loadFromURL(_ url: URL) throws {
         guard var sculptingToolComponent = sculptingTool.components[SculptingToolComponent.self] else {
             return
         }

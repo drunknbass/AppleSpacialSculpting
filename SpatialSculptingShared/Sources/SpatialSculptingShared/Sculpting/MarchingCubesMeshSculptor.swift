@@ -9,33 +9,37 @@ import RealityKit
 import Metal
 
 @MainActor
-struct MarchingCubesMeshSculptor {
+public struct MarchingCubesMeshSculptor {
     // Compute pipeline corresponding to the Metal compute shader function `reset`.
     //
     // See `SculptVoxelsComputeShader.metal`.
-    private let resetPipeline: MTLComputePipelineState!
+    private let resetPipeline: MTLComputePipelineState?
     // Compute pipeline corresponding to the Metal compute shader function `clearVolume`.
     //
     // See `SculptVoxelsComputeShader.metal`.
-    private let clearPipeline: MTLComputePipelineState!
+    private let clearPipeline: MTLComputePipelineState?
     // Compute pipeline corresponding to the Metal compute shader function `sculpt`.
     //
     // See `SculptVoxelsComputeShader.metal`.
-    private let sculptPipeline: MTLComputePipelineState!
-    
-    let marchingCubesMesh: MarchingCubesMesh
-    
-    init(marchingCubesMesh: MarchingCubesMesh) {
-        resetPipeline = makeComputePipeline(named: "reset")
-        clearPipeline = makeComputePipeline(named: "clearVolume")
-        sculptPipeline = makeComputePipeline(named: "sculpt")
+    private let sculptPipeline: MTLComputePipelineState?
+
+    public let marchingCubesMesh: MarchingCubesMesh
+
+    public init(marchingCubesMesh: MarchingCubesMesh) {
+        self.resetPipeline = makeComputePipeline(named: "reset")
+        self.clearPipeline = makeComputePipeline(named: "clearVolume")
+        self.sculptPipeline = makeComputePipeline(named: "sculpt")
         self.marchingCubesMesh = marchingCubesMesh
     }
-    
-    func reset(computeContext: inout ComputeUpdateContext) {
+
+    public func reset(computeContext: inout ComputeUpdateContext) {
         let volume = marchingCubesMesh.voxelVolume
         // Get the command buffer and compute encoder for dispatching commands to the GPU.
-        guard let computeEncoder = computeContext.computeEncoder() else {
+        guard let computeEncoder = computeContext.computeEncoder(),
+              let resetPipeline = resetPipeline else {
+            if resetPipeline == nil {
+                print("Error: reset pipeline not initialized")
+            }
             return
         }
 
@@ -56,11 +60,15 @@ struct MarchingCubesMeshSculptor {
         // Update the marching cubes mesh.
         marchingCubesMesh.update(computeContext: &computeContext)
     }
-    
-    func clear(computeContext: inout ComputeUpdateContext) {
+
+    public func clear(computeContext: inout ComputeUpdateContext) {
         let volume = marchingCubesMesh.voxelVolume
         // Get the command buffer and compute encoder for dispatching commands to the GPU.
-        guard let computeEncoder = computeContext.computeEncoder() else {
+        guard let computeEncoder = computeContext.computeEncoder(),
+              let clearPipeline = clearPipeline else {
+            if clearPipeline == nil {
+                print("Error: clear pipeline not initialized")
+            }
             return
         }
 
@@ -82,10 +90,14 @@ struct MarchingCubesMeshSculptor {
         marchingCubesMesh.update(computeContext: &computeContext)
     }
 
-    func sculpt(sculptParams: SculptParams, computeContext: inout ComputeUpdateContext) {
+    public func sculpt(sculptParams: SculptParams, computeContext: inout ComputeUpdateContext) {
         let volume = marchingCubesMesh.voxelVolume
         // Get the command buffer and compute encoder for dispatching commands to the GPU.
-        guard let computeEncoder = computeContext.computeEncoder() else {
+        guard let computeEncoder = computeContext.computeEncoder(),
+              let sculptPipeline = sculptPipeline else {
+            if sculptPipeline == nil {
+                print("Error: sculpt pipeline not initialized")
+            }
             return
         }
 
@@ -110,7 +122,7 @@ struct MarchingCubesMeshSculptor {
         marchingCubesMesh.update(computeContext: &computeContext)
     }
 
-    func save(destinationTexture: MTLTexture, computeContext: inout ComputeUpdateContext, onCompletion: @Sendable @escaping () throws -> Void) {
+    public func save(destinationTexture: MTLTexture, computeContext: inout ComputeUpdateContext, onCompletion: @Sendable @escaping () throws -> Void) {
         guard let blitEncoder = computeContext.blitEncoder() else {
             return
         }
@@ -126,7 +138,7 @@ struct MarchingCubesMeshSculptor {
         }
     }
 
-    func load(sourceTexture: MTLTexture, computeContext: inout ComputeUpdateContext) {
+    public func load(sourceTexture: MTLTexture, computeContext: inout ComputeUpdateContext) {
         guard let blitEncoder = computeContext.blitEncoder() else {
             return
         }

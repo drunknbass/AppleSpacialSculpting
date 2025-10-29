@@ -7,9 +7,14 @@ Toolbar UI element.
 
 import SwiftUI
 
-struct ToolbarElement: View {
-    let name: String
-    var body: some View {
+public struct ToolbarElement: View {
+    public let name: String
+
+    public init(name: String) {
+        self.name = name
+    }
+
+    public var body: some View {
         Text(name)
             .font(.subheadline)
             .padding()

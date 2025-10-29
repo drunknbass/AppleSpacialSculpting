@@ -1,11 +1,12 @@
 /*
-See the LICENSE.txt file for this sample’s licensing information.
+See the LICENSE.txt file for this sample's licensing information.
 
 Abstract:
 The app's entry point.
 */
 
 import SwiftUI
+import SpatialSculptingShared
 
 @main
 struct SpatialSculptingApp: App {

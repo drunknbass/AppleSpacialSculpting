@@ -9,18 +9,18 @@ import Metal
 import RealityKit
 
 // A structure that contains the context a `ComputeSystem` needs to dispatch compute commands in every frame.
-struct ComputeUpdateContext {
+public struct ComputeUpdateContext {
     // The scene update context.
-    let sceneUpdateContext: SceneUpdateContext
+    public let sceneUpdateContext: SceneUpdateContext
     // The command buffer for the current frame.
-    let commandBuffer: MTLCommandBuffer
+    public let commandBuffer: MTLCommandBuffer
 
-    init(sceneUpdateContext: SceneUpdateContext, commandBuffer: MTLCommandBuffer) {
+    public init(sceneUpdateContext: SceneUpdateContext, commandBuffer: MTLCommandBuffer) {
         self.sceneUpdateContext = sceneUpdateContext
         self.commandBuffer = commandBuffer
     }
 
-    mutating func computeEncoder() -> MTLComputeCommandEncoder? {
+    public mutating func computeEncoder() -> MTLComputeCommandEncoder? {
         if let existingEncoder = _computeEncoder {
             return existingEncoder
         }
@@ -30,7 +30,7 @@ struct ComputeUpdateContext {
         return _computeEncoder
     }
 
-    mutating func blitEncoder() -> MTLBlitCommandEncoder? {
+    public mutating func blitEncoder() -> MTLBlitCommandEncoder? {
         if let existingEncoder = _blitEncoder {
             return existingEncoder
         }
@@ -40,7 +40,7 @@ struct ComputeUpdateContext {
         return _blitEncoder
     }
 
-    mutating func endEncoding() {
+    public mutating func endEncoding() {
         _computeEncoder?.endEncoding()
         _blitEncoder?.endEncoding()
     }
@@ -52,30 +52,34 @@ struct ComputeUpdateContext {
 }
 
 // A protocol that enables its adoptees to dispatch their own compute commands in every frame.
-protocol ComputeSystem {
+public protocol ComputeSystem {
     @MainActor
     func update(computeContext: inout ComputeUpdateContext)
 }
 
 // A component that contains a `ComputeSystem`.
-struct ComputeSystemComponent: Component {
-    let computeSystem: ComputeSystem
+public struct ComputeSystemComponent: Component {
+    public let computeSystem: ComputeSystem
+
+    public init(computeSystem: ComputeSystem) {
+        self.computeSystem = computeSystem
+    }
 }
 
 // A class that updates the `ComputeSystem` of each `ComputeSystemComponent` with `ComputeUpdateContext` in every frame.
-class ComputeDispatchSystem: System {
+public class ComputeDispatchSystem: System {
     // The application's command queue.
     //
     // A single, global command queue to use throughout the entire application.
-    static let commandQueue: MTLCommandQueue? = makeCommandQueue(labeled: "Compute Dispatch System Command Queue")
-    
+    public static let commandQueue: MTLCommandQueue? = makeCommandQueue(labeled: "Compute Dispatch System Command Queue")
+
     // The query this system uses to get all entities with a `ComputeSystemComponent` in every frame.
-    let query = EntityQuery(where: .has(ComputeSystemComponent.self))
-    
-    required init(scene: Scene) { }
-    
+    public let query = EntityQuery(where: .has(ComputeSystemComponent.self))
+
+    required public init(scene: Scene) { }
+
     // Updates all compute systems with the current frame's `ComputeUpdateContext`.
-    func update(context: SceneUpdateContext) {
+    public func update(context: SceneUpdateContext) {
         // Get all entities with a `ComputeSystemComponent` in every frame.
         let computeSystemEntities = context.entities(matching: query, updatingSystemWhen: .rendering)
         

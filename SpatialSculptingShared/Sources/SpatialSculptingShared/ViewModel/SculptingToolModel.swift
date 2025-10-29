@@ -10,29 +10,31 @@ import RealityKit
 import ARKit
 
 @MainActor @Observable
-final class SculptingToolModel {
+public final class SculptingToolModel {
     // Min and max radii of the sculpting tool.
-    let minRadius: Float = 0.01
-    let maxRadius: Float = 0.5
+    public let minRadius: Float = 0.01
+    public let maxRadius: Float = 0.5
 
-    var rootEntity: Entity? = nil // The root entity in the RealityView.
+    public var rootEntity: Entity? = nil // The root entity in the RealityView.
 
-    let sculptingTool = Entity(components: [ModelComponent(mesh: .generateSphere(radius: 0.001), materials: [SimpleMaterial()]),
+    public let sculptingTool = Entity(components: [ModelComponent(mesh: .generateSphere(radius: 0.001), materials: [SimpleMaterial()]),
                                             OpacityComponent(opacity: 0.01)])
-    
-    var sculptingEntity: AnchorEntity? = nil
-    var trackingStateIndicator: ModelEntity? = nil
-    
-    var additiveIcon: Entity? = nil
-    var subtractiveIcon: Entity? = nil
-    var enlargeIcon: Entity? = nil
-    var reduceIcon: Entity? = nil
 
-    var hapticsModel: HapticsModel? = nil
+    public var sculptingEntity: AnchorEntity? = nil
+    public var trackingStateIndicator: ModelEntity? = nil
+
+    public var additiveIcon: Entity? = nil
+    public var subtractiveIcon: Entity? = nil
+    public var enlargeIcon: Entity? = nil
+    public var reduceIcon: Entity? = nil
+
+    public var hapticsModel: HapticsModel? = nil
+
+    public init() {}
 
     // Raycast from the accessory to the add/subtract elements of the toolbar to swap to
     // the different controls.
-    func selectToolbarElement(sculptingEntity: AnchorEntity) {
+    public func selectToolbarElement(sculptingEntity: AnchorEntity) {
         guard let scene = sculptingEntity.scene else {
             return
         }
@@ -57,7 +59,7 @@ final class SculptingToolModel {
     
     // Display the toolbar, offsetting based on the hand holding the accessory.
     @MainActor
-    func displayToolbar(transform: Transform, accessoryAnchor: AccessoryAnchor) {
+    public func displayToolbar(transform: Transform, accessoryAnchor: AccessoryAnchor) {
         guard let chirality = accessoryAnchor.heldChirality else {
             return
         }
@@ -91,8 +93,8 @@ final class SculptingToolModel {
         reduceIcon.position = transform.translation + SIMD3<Float>(xTranslation, -0.05, zTranslation)
         enlargeIcon.position = transform.translation + SIMD3<Float>(xTranslation, -0.10, zTranslation)
     }
-    
-    func handlePalettePress(pressed: Bool) {
+
+    public func handlePalettePress(pressed: Bool) {
         guard let sculptingEntity = sculptingEntity else {
             return
         }
@@ -117,7 +119,7 @@ final class SculptingToolModel {
     // Show an indicator when tracking is non 6 DOF.
     // Gets an ARKit AccessoryAnchor from a RealityKit AnchorEntity
     // and extracts relevant interaction data for warning of possible bad data.
-    func updateTrackingStateIndicatorIfDirty(sculptingEntity: AnchorEntity) {
+    public func updateTrackingStateIndicatorIfDirty(sculptingEntity: AnchorEntity) {
         guard let accessoryAnchor = getAccessoryAnchor(entity: sculptingEntity) else {
             return
         }
@@ -139,7 +141,7 @@ final class SculptingToolModel {
     
     // Every frame, update the interactions with in-app content
     // from the sculpting tool to the virtual clay.
-    func updateSculptingTool() {
+    public func updateSculptingTool() {
         guard let sculptingEntity = sculptingEntity else {
             return
         }
@@ -155,7 +157,7 @@ final class SculptingToolModel {
     }
     
     // Add the attachment to the root entity.
-    func addEntityAttachmentToRoot(entity: Entity, name: String) {
+    public func addEntityAttachmentToRoot(entity: Entity, name: String) {
         entity.position = .zero
         entity.isEnabled = false
         entity.components.set(CollisionComponent(shapes: [.generateBox(size: .init(repeating: 0.05))]))

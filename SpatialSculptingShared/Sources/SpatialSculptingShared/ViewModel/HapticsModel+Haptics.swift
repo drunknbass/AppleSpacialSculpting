@@ -11,7 +11,7 @@ import GameController
 extension HapticsModel {
     // Set up haptics engine and patterns for playing haptics.
     @MainActor
-    func setupHaptics(haptics: GCDeviceHaptics) {
+    public func setupHaptics(haptics: GCDeviceHaptics) {
         if hapticEngine == nil {
             hapticEngine = haptics.createEngine(withLocality: .default)
             try? hapticEngine?.start()
@@ -30,10 +30,10 @@ extension HapticsModel {
             hapticPlayer = try? hapticEngine?.makePlayer(with: hapticPattern)
         }
     }
-    
+
     // Start or stop haptics when sculpting.
     @MainActor
-    func handleSculptHaptics(pressed: Bool) {
+    public func handleSculptHaptics(pressed: Bool) {
         if pressed {
             try? hapticPlayer?.start(atTime: CHHapticTimeImmediate)
         } else {

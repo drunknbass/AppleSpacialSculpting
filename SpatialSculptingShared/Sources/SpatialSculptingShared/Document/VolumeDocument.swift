@@ -7,27 +7,28 @@ The file format for saving sculptures to.
 
 import SwiftUI
 import UniformTypeIdentifiers
+import Metal
 
-enum VolumeDocumentError: Error {
+public enum VolumeDocumentError: Error {
     case unexpectedPixelFormat(MTLPixelFormat)
     case missingFileContents
     case unexpectedFileSize(Int, Int)
     case failedToAccessSecurityScopedResource
 }
 
-struct VolumeDocument: FileDocument {
-    static let utType = UTType(exportedAs: "com.spatial-sculpting.volume-document", conformingTo: nil)
-    static var readableContentTypes: [UTType] { [utType] }
-    var data: Data
+public struct VolumeDocument: FileDocument {
+    public static let utType = UTType(exportedAs: "com.spatial-sculpting.volume-document", conformingTo: nil)
+    public static var readableContentTypes: [UTType] { [utType] }
+    public var data: Data
 
-    init(configuration: ReadConfiguration) throws {
+    public init(configuration: ReadConfiguration) throws {
         guard let data = configuration.file.regularFileContents else {
             throw VolumeDocumentError.missingFileContents
         }
         self.data = data
     }
 
-    init(texture: MTLTexture) throws {
+    public init(texture: MTLTexture) throws {
         guard texture.pixelFormat == .r32Float else {
             throw VolumeDocumentError.unexpectedPixelFormat(texture.pixelFormat)
         }
@@ -48,7 +49,7 @@ struct VolumeDocument: FileDocument {
     }
 
     @MainActor
-    static func loadFromURL(_ url: URL, texture: MTLTexture) throws {
+    public static func loadFromURL(_ url: URL, texture: MTLTexture) throws {
         guard texture.pixelFormat == .r32Float else {
             throw VolumeDocumentError.unexpectedPixelFormat(texture.pixelFormat)
         }
@@ -76,7 +77,7 @@ struct VolumeDocument: FileDocument {
         }
     }
 
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+    public func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: self.data)
     }
 }

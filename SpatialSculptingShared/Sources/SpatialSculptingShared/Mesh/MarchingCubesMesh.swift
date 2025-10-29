@@ -7,35 +7,35 @@ An updatable mesh representation using marching cubes.
 import RealityKit
 import Metal
 
-struct MarchingCubesMeshChunk {
-    let mesh: LowLevelMesh
-    var params: MarchingCubesParams
-    let clearThreadgroups: MTLSize
-    let clearThreadsPerThreadgroup: MTLSize
-    let marchThreadgroups: MTLSize
-    let marchThreadsPerThreadgroup: MTLSize
+public struct MarchingCubesMeshChunk {
+    public let mesh: LowLevelMesh
+    public var params: MarchingCubesParams
+    public let clearThreadgroups: MTLSize
+    public let clearThreadsPerThreadgroup: MTLSize
+    public let marchThreadgroups: MTLSize
+    public let marchThreadsPerThreadgroup: MTLSize
 }
 
 @MainActor
-final class MarchingCubesMesh {
+public final class MarchingCubesMesh {
     private let maxVertexCapacityPerMeshChunk = 8_500_000
     private let maxVerticesPerVoxel: UInt32 = 1
     
     // The compute pipeline that corresponds to the Metal compute shader function, `march`.
     //
     // See `MarchingCubesCompute.metal`.
-    private let marchPipeline: MTLComputePipelineState = makeComputePipeline(named: "march")!
+    private let marchPipeline: MTLComputePipelineState?
     // Compute pipeline corresponding to the Metal compute shader function `clear`.
     //
     // See `MarchingCubesCompute.metal`.
-    private let clearPipeline: MTLComputePipelineState = makeComputePipeline(named: "clear")!
+    private let clearPipeline: MTLComputePipelineState?
     
-    let voxelVolume: VoxelVolume
-    var meshChunks: [MarchingCubesMeshChunk] = []
+    public let voxelVolume: VoxelVolume
+    public var meshChunks: [MarchingCubesMeshChunk] = []
     let triangleTableBuffer: MTLBuffer
     let counterBuffer: MTLBuffer
-    var isoValue: Float = 0
-    
+    public var isoValue: Float = 0
+
     class func createMeshChunk(vertexCapacity: Int, fromZ: UInt32, toZ: UInt32, voxelVolume: VoxelVolume) throws -> MarchingCubesMeshChunk {
         // Determine the voxel start position and dimensions for this mesh chunk.
         let chunkVoxelStartPosition = voxelVolume.voxelStartPosition + Float(fromZ) * [0, 0, voxelVolume.voxelSize.z]
@@ -85,10 +85,14 @@ final class MarchingCubesMesh {
         
         return meshChunk
     }
-    
-    init(voxelVolume: VoxelVolume) throws {
+
+    public init(voxelVolume: VoxelVolume) throws {
+        // Initialize Metal pipelines
+        self.marchPipeline = makeComputePipeline(named: "march")
+        self.clearPipeline = makeComputePipeline(named: "clear")
+
         self.voxelVolume = voxelVolume
-        
+
         // Assert that the volume isn't so large that it's impossible to create a chunk per slice, taking overflow into account.
         assert(voxelVolume.dimensions.x * voxelVolume.dimensions.y * maxVerticesPerVoxel * 2 < maxVertexCapacityPerMeshChunk)
         
@@ -126,10 +130,15 @@ final class MarchingCubesMesh {
         // Create a Metal counter buffer.
         self.counterBuffer = metalDevice!.makeBuffer(length: MemoryLayout<UInt32>.stride)!
     }
-    
-    func update(computeContext: inout ComputeUpdateContext) {
+
+    public func update(computeContext: inout ComputeUpdateContext) {
         // Run marching cubes on each mesh chunk.
-        guard let computeEncoder = computeContext.computeEncoder() else {
+        guard let computeEncoder = computeContext.computeEncoder(),
+              let clearPipeline = clearPipeline,
+              let marchPipeline = marchPipeline else {
+            if clearPipeline == nil || marchPipeline == nil {
+                print("Error: Metal pipelines not initialized")
+            }
             return
         }
         for var meshChunk in meshChunks {

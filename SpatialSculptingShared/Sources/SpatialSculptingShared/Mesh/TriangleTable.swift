@@ -7,7 +7,7 @@ The precomputed marching cubes table.
 
 import RealityKit
 
-struct MarchingCubesData {
+public struct MarchingCubesData {
     public static let triangleTable: [UInt64] = [
         0xffffffffffffffff,
         0xfffffffffffff380,

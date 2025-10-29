@@ -1,5 +1,5 @@
 /*
-See the LICENSE.txt file for this sample’s licensing information.
+See the LICENSE.txt file for this sample's licensing information.
 
 Abstract:
 The volume for sculpting and UI for controls.
@@ -10,6 +10,7 @@ import ARKit
 import RealityKit
 import GameController
 import CoreHaptics
+import SpatialSculptingShared
 
 struct ContentView: View {
     var root: Entity = Entity(components: [ComputeSystemComponent(computeSystem: SculptingToolSystem())])

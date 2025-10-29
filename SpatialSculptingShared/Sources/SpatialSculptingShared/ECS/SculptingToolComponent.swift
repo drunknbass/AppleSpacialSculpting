@@ -9,36 +9,44 @@ import RealityKit
 import ARKit
 import UIKit
 
-enum SculptingMode {
+public enum SculptingMode {
     case add
     case remove
 }
 
-let sculptingColor: [SculptingMode: UIColor] = [
+nonisolated(unsafe) public let sculptingColor: [SculptingMode: UIColor] = [
     .add: .green,
     .remove: .red
 ]
 
-struct SculptingToolComponent: Component {
-    let sculptor: MarchingCubesMeshSculptor
-    var mode: SculptingMode = .remove
-    var radius: Float = 0.035
-    var isActive: Bool = false
-    var reset: Bool = true
-    var clear: Bool = false
-    var heldChirality: Accessory.Chirality? = nil
-    var trackingState: AccessoryAnchor.TrackingState = .untracked
-    var tooltip: ModelEntity? = nil
-    var previousPosition: SIMD3<Float>? = nil
-    var saveToTexture: (MTLTexture, @Sendable () throws -> Void)? = nil
-    var loadFromTexture: MTLTexture? = nil
+@available(visionOS 26.0, *)
+public struct SculptingToolComponent: Component {
+    public let sculptor: MarchingCubesMeshSculptor
+    public var mode: SculptingMode = .remove
+    public var radius: Float = 0.035
+    public var isActive: Bool = false
+    public var reset: Bool = true
+    public var clear: Bool = false
+    public var heldChirality: Accessory.Chirality? = nil
+    public var trackingState: AccessoryAnchor.TrackingState = .untracked
+    public var tooltip: ModelEntity? = nil
+    public var previousPosition: SIMD3<Float>? = nil
+    public var saveToTexture: (MTLTexture, @Sendable () throws -> Void)? = nil
+    public var loadFromTexture: MTLTexture? = nil
+
+    public init(sculptor: MarchingCubesMeshSculptor) {
+        self.sculptor = sculptor
+    }
 }
 
 // Update the sculpture depending on user-accessory interactions.
-struct SculptingToolSystem: ComputeSystem {
-    let query = EntityQuery(where: .has(SculptingToolComponent.self))
-    
-    func update(computeContext: inout ComputeUpdateContext) {
+@available(visionOS 26.0, *)
+public struct SculptingToolSystem: ComputeSystem {
+    public let query = EntityQuery(where: .has(SculptingToolComponent.self))
+
+    public init() {}
+
+    public func update(computeContext: inout ComputeUpdateContext) {
         for sculptingTool in computeContext.sceneUpdateContext.scene.performQuery(query) {
             guard var sculptingToolComponent = sculptingTool.components[SculptingToolComponent.self] else {
                 continue

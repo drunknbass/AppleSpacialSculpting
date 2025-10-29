@@ -9,7 +9,7 @@ Compute shader operations for sculpting.
 
 using namespace metal;
 
-#include "../Volume/VolumeParams.h"
+#include "VolumeParams.h"
 #include "SculptParams.h"
 
 float distanceFromDot(float3 position, float3 center, float radius) {

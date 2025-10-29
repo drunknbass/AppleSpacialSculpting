@@ -9,7 +9,7 @@ import ARKit
 import RealityKit
 @preconcurrency import GameController
 
-@MainActor let trackingStateColor: [AccessoryAnchor.TrackingState: UIColor] = [
+@MainActor public let trackingStateColor: [AccessoryAnchor.TrackingState: UIColor] = [
     .positionOrientationTracked: .green,
     .orientationTracked: .yellow,
     .positionOrientationTrackedLowAccuracy: .orange,
@@ -17,7 +17,7 @@ import RealityKit
 ]
 
 // Get the ARKit accessory anchor from a RealityKit AnchorEntity.
-@MainActor func getAccessoryAnchor(entity: AnchorEntity) -> AccessoryAnchor? {
+@MainActor public func getAccessoryAnchor(entity: AnchorEntity) -> AccessoryAnchor? {
     if let accessoryAnchor = entity.components[ARKitAnchorComponent.self]?.anchor as? AccessoryAnchor {
         return accessoryAnchor
     }
@@ -30,7 +30,7 @@ extension SculptingToolModel {
     // Also add a tracking state indicator to indicate when tracking may be
     // failing due to reduced sensor coverage.
     @MainActor
-    func addSculptingTooltip(to entity: AnchorEntity) {
+    public func addSculptingTooltip(to entity: AnchorEntity) {
         let tooltipEntity = ModelEntity(mesh: .generateSphere(radius: 1.0), materials: [SimpleMaterial(color: .purple, isMetallic: true)])
         entity.addChild(tooltipEntity)
         sculptingTool.components[SculptingToolComponent.self]?.tooltip = tooltipEntity
@@ -49,7 +49,7 @@ extension SculptingToolModel {
     // Anchor via AnchorEntity to a GCDevice.
     // Set up stylus or controller inputs.
     @MainActor
-    func setupSpatialAccessory(device: GCDevice, hapticsModel: HapticsModel) async throws {
+    public func setupSpatialAccessory(device: GCDevice, hapticsModel: HapticsModel) async throws {
         let source = try await AnchoringComponent.AccessoryAnchoringSource(device: device)
         
         guard let location = source.locationName(named: "aim") ?? source.locationName(named: "tip") else {

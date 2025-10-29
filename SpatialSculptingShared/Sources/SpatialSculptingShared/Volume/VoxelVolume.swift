@@ -8,28 +8,28 @@ The volumetric representation of the sculpture.
 import RealityKit
 import Metal
 
-enum VoxelVolumeError: Error {
+public enum VoxelVolumeError: Error {
     case failedToCreateTexture
 }
 
 // A 3D texture that represents a volume.
 // The value of each voxel reprents the distance from an isosurface.
 @MainActor
-final class VoxelVolume {
-    var voxelTexture: MTLTexture
+public final class VoxelVolume {
+    public var voxelTexture: MTLTexture
 
-    let dimensions: SIMD3<UInt32>
-    let voxelSize: SIMD3<Float>
-    let voxelStartPosition: SIMD3<Float>
-    
-    var volumeParams: VolumeParams {
+    public let dimensions: SIMD3<UInt32>
+    public let voxelSize: SIMD3<Float>
+    public let voxelStartPosition: SIMD3<Float>
+
+    public var volumeParams: VolumeParams {
         VolumeParams(dimensions: dimensions, voxelSize: voxelSize, voxelStartPosition: voxelStartPosition)
     }
-    
-    let idealThreadgroupCount: MTLSize
-    let idealThreadsPerThreadgroup: MTLSize
 
-    init(dimensions: SIMD3<UInt32>, voxelSize: SIMD3<Float>, voxelStartPosition: SIMD3<Float>) throws {
+    public let idealThreadgroupCount: MTLSize
+    public let idealThreadsPerThreadgroup: MTLSize
+
+    public init(dimensions: SIMD3<UInt32>, voxelSize: SIMD3<Float>, voxelStartPosition: SIMD3<Float>) throws {
         self.dimensions = dimensions
         self.voxelSize = voxelSize
         self.voxelStartPosition = voxelStartPosition
